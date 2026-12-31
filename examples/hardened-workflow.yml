@@ -1,0 +1,31 @@
+# Example hardened workflow (lives in examples/, copy to
+# .github/workflows/ in a real repo). Action SHAs are illustrative
+# 40-char pins -- resolve real SHAs and let Dependabot/Renovate
+# propose updates before using anywhere real.
+name: build-and-attest
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      packages: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: aws-actions/configure-aws-credentials@e3dd6a429ae5b03caed24c23f59235548da512d8
+        with:
+          role-to-assume: arn:aws:iam::123456789012:role/gha-deploy
+          aws-region: ap-south-1
+      - uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83
+        with:
+          push: true
+          tags: ghcr.io/example/app:${{ github.sha }}
+      # Then: generate SLSA provenance (slsa-github-generator or
+      # actions/attest-build-provenance) and gate promotion with
+      # attest_gate.py + cosign verify-attestation.

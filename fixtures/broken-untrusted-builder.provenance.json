@@ -1,0 +1,33 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "predicate": {
+    "buildDefinition": {
+      "buildType": "https://github.com/slsa-framework/slsa-github-generator/container@v1",
+      "externalParameters": {
+        "source": "https://github.com/example/app"
+      },
+      "resolvedDependencies": [
+        {
+          "digest": {
+            "gitCommit": "0123456789abcdef0123456789abcdef01234567"
+          },
+          "uri": "git+https://github.com/example/app@refs/heads/main"
+        }
+      ]
+    },
+    "runDetails": {
+      "builder": {
+        "id": "https://evil.example/builder"
+      }
+    }
+  },
+  "predicateType": "https://slsa.dev/provenance/v1",
+  "subject": [
+    {
+      "digest": {
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "name": "ghcr.io/example/app"
+    }
+  ]
+}

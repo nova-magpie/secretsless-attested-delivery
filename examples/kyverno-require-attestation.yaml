@@ -1,0 +1,34 @@
+# Example only -- adapt to your Kyverno version and registry.
+# Admission-side mirror of attest_gate.py: only run images carrying a
+# SLSA provenance attestation from the trusted builder identity.
+# Verify attestor fields against current Kyverno docs before real use.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-slsa-attestation
+spec:
+  validationFailureAction: Enforce
+  background: false
+  rules:
+    - name: verify-provenance
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+      verifyImages:
+        - imageReferences:
+            - "ghcr.io/example/*"
+          attestors:
+            - count: 1
+              entries:
+                - keyless:
+                    subject: "https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_container_slsa3.yml@refs/tags/v2.0.0"
+                    issuer: "https://token.actions.githubusercontent.com"
+          attestations:
+            - type: https://slsa.dev/provenance/v1
+              conditions:
+                - all:
+                    - key: "{{ predicate.buildDefinition.buildType }}"
+                      operator: AnyIn
+                      value:
+                        - "https://github.com/slsa-framework/slsa-github-generator/container@v1"
